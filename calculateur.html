@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Calculateur : tes vrais chiffres</title>
+<style>
+body{font:17px/1.5 system-ui;max-width:560px;margin:auto;padding:24px;color:#1c2b26;background:#f5f7f4}
+label,.r{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid #d5ddd7}
+input{width:110px;font:inherit;padding:6px;text-align:right;border:1px solid #80918a;border-radius:6px}
+b{white-space:nowrap}
+#o{background:#fff;padding:8px 16px;border-radius:10px}
+</style>
+<h1>Tes vrais chiffres</h1>
+<p>Remplace l'exemple par tes chiffres. Garde la même devise partout. Rien n'est envoyé ni enregistré.</p>
+<h2>Une commande moyenne</h2>
+<label>Vente nette <input id="v" type="number" value="60"></label>
+<label>Produit et livraison <input id="c" type="number" value="18"></label>
+<label>Frais de paiement <input id="f" type="number" value="2.1"></label>
+<label>Commandes remboursées (%) <input id="r" type="number" value="5"></label>
+<label>Marge voulue (%) <input id="m" type="number" value="20"></label>
+<h2>Ta période</h2>
+<label>Commandes de la boutique <input id="n" type="number" value="70"></label>
+<label>Dépense pub, taxes comprises <input id="p" type="number" value="1575"></label>
+<label>Frais fixes de la période <input id="x" type="number" value="400"></label>
+<h2>Résultat</h2>
+<div id="o"></div>
+<script>
+function calc(d){
+  var reste=d.v-d.c-d.f-d.v*d.r/100, cible=reste-d.v*d.m/100;
+  return {max:reste,cible:cible,rmin:d.v/reste,rcible:d.v/cible,cpa:d.p/d.n,roas:d.v*d.n/d.p,
+    apres:reste*d.n-d.p,profit:reste*d.n-d.p-d.x};
+}
+function maj(){
+  var d={};
+  "vcfrmnpx".split("").forEach(function(k){d[k]=parseFloat(document.getElementById(k).value)||0});
+  var s=calc(d);
+  if(!(d.v>0))s.max=s.cible=s.rmin=s.rcible=NaN;
+  if(s.max<=0)s.rmin=NaN;
+  if(s.cible<=0)s.rcible=NaN;
+  var t=[["Coût par vente maximum",s.max],["Coût par vente cible",s.cible],["ROAS minimum",s.rmin],
+    ["ROAS cible",s.rcible],["Ton coût par vente réel",s.cpa],["Ton ROAS réel",s.roas],
+    ["Reste après la pub",s.apres],["Bénéfice",s.profit]];
+  document.getElementById("o").innerHTML=t.map(function(l){
+    return '<div class="r"><span>'+l[0]+"</span><b>"+(isFinite(l[1])?l[1].toLocaleString("fr-FR",
+      {minimumFractionDigits:2,maximumFractionDigits:2}):"impossible")+"</b></div>"}).join("");
+}
+document.addEventListener("input",maj);
+maj();
+</script>
+</html>
